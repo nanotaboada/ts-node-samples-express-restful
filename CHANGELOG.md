@@ -44,6 +44,9 @@ This project uses football/soccer terminology for release names:
 
 ### Added
 
+- `.github/workflows/dependabot-auto-merge.yml`: enables GitHub auto-merge
+  (squash) on Dependabot pull requests that are not semver-major updates; the
+  required `test` check still gates every merge (#760)
 - ADR-013: Use Full-Replace PUT as the Partial Update Strategy
 - ADR-014: Adopt AI-Assisted Development Workflow
 - ADR-015: Adopt Spec-Driven Development (SDD)
@@ -52,6 +55,9 @@ This project uses football/soccer terminology for release names:
 
 ### Changed
 
+- `.github/dependabot.yml`: weekly schedule; one `npm-minor-patch` group and
+  one `github-actions` group, replacing daily per-package pull requests
+  (#760)
 - Trimmed `CLAUDE.md` by removing content derivable from the codebase (tech stack table,
   directory tree, Quick Start commands, duplicate Commits section) (#743)
 - Validation errors now return `422 Unprocessable Entity` instead of `400 Bad Request`
