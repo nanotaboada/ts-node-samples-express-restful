@@ -55,6 +55,11 @@ This project uses football/soccer terminology for release names:
 
 ### Changed
 
+- `.github/workflows/dependabot-auto-merge.yml`: auto-merge every Dependabot
+  pull request, majors included, once the required `test` check passes;
+  drop the `dependabot/fetch-metadata` step (#763)
+- `.github/dependabot.yml`: add a release cooldown to every ecosystem, 3 days
+  for patch and minor versions and 14 days for majors (#763)
 - `.github/dependabot.yml`: weekly schedule; one `npm-minor-patch` group and
   one `github-actions` group, replacing daily per-package pull requests
   (#760)
