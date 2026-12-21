@@ -44,6 +44,12 @@ This project uses football/soccer terminology for release names:
 
 ### Added
 
+- Claude Code skills `change-endpoint`, `change-data`, `upgrade-runtime` (Node.js
+  even-numbered Active LTS only), and `create-adr` in `.claude/skills/` (#759)
+- Path-scoped Claude Code rules in `.claude/rules/` (testing, caching, rate
+  limiting, Swagger), loaded only when matching files are read (#759)
+- `permissions.deny` for reading or editing `.env` in `.claude/settings.json`
+  (#759)
 - ADR-013: Use Full-Replace PUT as the Partial Update Strategy
 - ADR-014: Adopt AI-Assisted Development Workflow
 - ADR-015: Adopt Spec-Driven Development (SDD)
@@ -52,6 +58,14 @@ This project uses football/soccer terminology for release names:
 
 ### Changed
 
+- `CLAUDE.md` reordered (Overview, Structure, Coding Guidelines, Commands,
+  Agent Mode, Invariants, ADRs, Claude Code) and trimmed to 99 lines; topic
+  sections moved to `.claude/rules/`, the pre-commit list replaced by a pointer
+  to `/pre-commit`, Key workflows reduced to skill pointers (#759)
+- `pre-commit` and `pre-release` moved from `.claude/commands/` to
+  `.claude/skills/`; `pre-release` sets `disable-model-invocation: true` (#759)
+- `create-issue` skill points to `.github/ISSUE_TEMPLATE/` and requires
+  approval before creating the issue (#759)
 - Trimmed `CLAUDE.md` by removing content derivable from the codebase (tech stack table,
   directory tree, Quick Start commands, duplicate Commits section) (#743)
 - Validation errors now return `422 Unprocessable Entity` instead of `400 Bad Request`
@@ -75,7 +89,15 @@ This project uses football/soccer terminology for release names:
 
 ### Fixed
 
+- CodeRabbit step in `/pre-commit` uses `coderabbit review --uncommitted
+  --agent`; the previous flags are no longer accepted by the CLI (#759)
+- Test conventions describe the in-memory SQLite database configured by
+  `.env.test`, not the seeded file database (#759)
+
 ### Removed
+
+- `api-workflows` skill, replaced by `change-endpoint` and `change-data` (#759)
+- Reference to other technology stacks from `CLAUDE.md` (#759)
 
 ---
 

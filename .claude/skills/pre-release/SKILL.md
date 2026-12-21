@@ -1,3 +1,11 @@
+---
+name: pre-release
+description: Prepare and tag a release of this project (next football-term codename, version bump, CHANGELOG, release branch, PR, tag). Creates branches, tags, and pushes, so it runs only when the user invokes it.
+disable-model-invocation: true
+---
+
+# Pre-release checklist
+
 Run the pre-release checklist for this project. Work through all three phases
 in order, pausing for explicit confirmation at each decision point before
 proceeding. Never create a branch, commit, tag, or push without approval.
@@ -87,12 +95,15 @@ proceeding. Never create a branch, commit, tag, or push without approval.
    - The PR has been merged into `master`
 
 2. Once confirmed, run:
+
    ```bash
    git checkout master && git pull origin master
    ```
+
    and show the resulting `git log --oneline -3`.
 
 3. Propose the annotated tag:
+
    ```bash
    git tag -a vX.Y.Z-{term} -m "Release X.Y.Z - Term"
    ```
@@ -100,6 +111,7 @@ proceeding. Never create a branch, commit, tag, or push without approval.
    **Wait for explicit approval before creating the tag.**
 
 4. Create the tag, then propose:
+
    ```bash
    git push origin vX.Y.Z-{term}
    ```

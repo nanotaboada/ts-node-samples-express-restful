@@ -4,13 +4,11 @@
 
 REST API for managing football players built with Node.js and Express.js in TypeScript (native ESM). Implements CRUD operations with a layered architecture, Sequelize ORM + SQLite, in-memory caching, Swagger documentation, and Pino structured logging.
 
-## Architecture
+## Structure
 
 **Layer rule**: `Routes → Controllers → Services → Database`. Never skip a layer. Controllers must not contain business logic — they parse the request, call one service method, and send the response. Services own all caching and Sequelize operations.
 
-**DI wiring**: All instances are manually composed in `src/app.ts` using constructor injection:
-`PlayerDatabase → PlayerService → PlayerController → PlayerRoute` (and the same for Health and middleware).
-When adding a new dependency, wire it here.
+**DI wiring**: All instances are manually composed in `src/app.ts` using constructor injection (`PlayerDatabase → PlayerService → PlayerController → PlayerRoute`, and the same for Health and middleware). When adding a new dependency, wire it here.
 
 **Migrations**: files in `database/migrations/` are CommonJS (Sequelize CLI requirement), unlike the ESM `src/` tree.
 
@@ -24,60 +22,21 @@ When adding a new dependency, wire it here.
 - **Logging**: Pino only; never `console.log`. Use structured fields: `logger.info({ playerId: id, action: 'createPlayer' }, 'Creating player')`.
 - **Imports**: Group external deps → internal modules → types; alphabetically sorted within each group
 - **Formatting**: Prettier (4 spaces, single quotes, 127 width) — enforced pre-commit
+- **Topic rules**: test conventions, caching, rate limiting, and Swagger load from `.claude/rules/` when matching files are read
 - **Avoid**: `any` without justification, missing `.js` in imports, mixing CommonJS with ESM, sync file ops, `console.log`, `@ts-ignore` without comments, mocking Sequelize models
-
-### Test conventions
-
-- **Naming**: `it('Request {METHOD} {/path} {context} → Response {outcome}')` — METHOD in ALL CAPS, status codes in Title Case (e.g. `200 OK`, `404 Not Found`)
-- **Structure**: `describe('Integration Tests') → describe('GET'|'POST'|...) → describe('/players/:id') → it(...)`
-- **Body**: Use Arrange / Act / Assert comment sections for each test
-- **DB**: Tests hit the real SQLite database (loaded via `.env.test`); never mock Sequelize models
-- **State management**: `afterEach` deletes the stub player (cleanup); write tests (`PUT`, `DELETE`) use `beforeEach` to seed via POST
-- **Validator errors**: Validators return `{ errors: [...] }` where each error has a `path` field matching the field name; assert with `response.body.errors` and `hasFieldError(errors, 'fieldName')`
-
-### Caching strategy
-
-- Cache lives in `PlayerService`; `PlayerDatabase` has no cache awareness
-- Cache keys: `'retrieveAll'`, `` `player_${id}` ``, `` `player_squad_${squadNumber}` ``
-- All mutating operations (`createAsync`, `updateAsync`, `deleteAsync`) call `this.cache.flushAll()` — no targeted invalidation
-
-### Rate limiting
-
-- Two limiters, both configured in `src/middlewares/rate-limiter.ts`:
-  - `generalLimiter`: applied app-wide (default 100 req/window)
-  - `strictLimiter`: applied to POST/PUT/DELETE on `/players` (default 20 req/window)
-- Env vars `RATE_LIMIT_ENABLED`, `RATE_LIMIT_MAX_GENERAL`, `RATE_LIMIT_MAX_STRICT` control behaviour; tests use these to skip rate-limit-dependent cases when limits are too high
-
-### Swagger
-
-- `@openapi` JSDoc annotations live in the controller *implementation* files (e.g. `player-controller.ts`), directly above each method
-- Regenerate `swagger.json` after any endpoint change: `npm run swagger:docs`
-- `swagger.json` is a generated file — never edit it directly
 
 ## Commands
 
-### Pre-commit Checks
+```bash
+npm run dev               # migrate, then start with nodemon on port 9000
+npm run lint              # ESLint
+npx tsc --noEmit          # type check
+npm run coverage          # tests + coverage
+npm run swagger:docs      # regenerate swagger.json
+docker compose up
+```
 
-1. Update `CHANGELOG.md` `[Unreleased]` section (Added / Changed / Fixed / Removed)
-2. `npm run lint` — ESLint must pass
-3. `npx tsc --noEmit` — TypeScript must compile clean
-4. `npm run coverage` — all tests must pass, coverage maintained
-5. `npm run swagger:docs` — regenerate `swagger.json` if any endpoint changed
-6. `npm run lint:commit` — Conventional Commits validation
-7. Commit message follows Conventional Commits format (enforced by commitlint)
-8. If this commit introduces or changes an architectural decision, update `CLAUDE.md` and create or amend the relevant ADR in `docs/adr/`
-
-## Invariants (never change without explicit discussion)
-
-- **Port**: 9000
-- **API contract**: endpoints, HTTP status codes, and response shapes are fixed; do not change them without explicit discussion
-- **Commit format**: `type(scope): description (#issue)` — max 80 chars
-- **Conventional Commits types**: `feat` `fix` `chore` `docs` `test` `refactor` `ci` `perf`
-- **CHANGELOG.md** `[Unreleased]` section must be updated before every commit
-
-## Architecture Decision Records
-
-Significant architectural decisions are documented in [`docs/adr/`](docs/adr/) (ADR-001–015). Load these before proposing structural changes — they explain the **why** behind the key decisions in this project. When proposing a change that alters an accepted decision, create a new ADR rather than editing the existing one.
+Run `/pre-commit` for the full checklist before proposing a commit.
 
 ## Agent Mode
 
@@ -111,22 +70,30 @@ Significant architectural decisions are documented in [`docs/adr/`](docs/adr/) (
 
 ### Creating Issues
 
-This project uses Spec-Driven Development (SDD): discuss in Plan mode first, create a GitHub Issue as the spec artifact, then implement. Always offer to draft an issue before writing code. Issue templates live in the `create-issue` skill.
+This project uses Spec-Driven Development (SDD): discuss in Plan mode first, create a GitHub Issue as the spec artifact, then implement. Always offer to draft an issue before writing code. See the `create-issue` skill.
 
 ### Key workflows
 
-Step-by-step guides for adding an endpoint and modifying the schema live in the `api-workflows` skill.
+- **Add or change an endpoint**: `change-endpoint` skill
+- **Change the schema or seed data**: `change-data` skill
+- **Upgrade Node.js or a major dependency**: `upgrade-runtime` skill
+- **Record an architectural decision**: `create-adr` skill
 
-**Cross-repo consistency**: API contracts (endpoints, schemas, HTTP status codes), release naming (football terminology, alphabetical), and CI/CD patterns must stay consistent across all stacks (.NET, Go, Java, Python, Rust).
+**After completing work**: Propose a branch name (e.g. `feat/123-add-player-stats`) and a commit message following Conventional Commits, ending with the `Co-Authored-By` line for the model in use. Do not create a branch, commit, or push until the user explicitly approves.
 
-**After completing work**: Suggest a branch name (e.g. `feat/add-player-stats`) and a commit message following Conventional Commits:
+## Invariants (never change without explicit discussion)
 
-```text
-feat(scope): description (#issue)
+- **Port**: 9000
+- **API contract**: endpoints, HTTP status codes, and response shapes are fixed; do not change them without explicit discussion
+- **Commit format**: `type(scope): description (#issue)` — max 80 chars
+- **Conventional Commits types**: `feat` `fix` `chore` `docs` `test` `refactor` `ci` `perf`
+- **CHANGELOG.md** `[Unreleased]` section must be updated before every commit
 
-Co-Authored-By: <the line Claude Code provides for the current model>
-```
+## Architecture Decision Records
+
+Significant architectural decisions are documented in [`docs/adr/`](docs/adr/) (ADR-001–015). Load these before proposing structural changes — they explain the **why** behind the key decisions in this project. When proposing a change that alters an accepted decision, create a new ADR rather than editing the existing one (see the `create-adr` skill).
 
 ## Claude Code
 
 - Run `/pre-commit` to execute the full pre-commit checklist for this project.
+- Run `/pre-release` to prepare and tag a release (user-invoked only).

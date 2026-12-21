@@ -3,6 +3,10 @@
     "allow": [
       "Bash(npm run *)",
       "Bash(npx *)"
+    ],
+    "deny": [
+      "Read(/.env)",
+      "Edit(/.env)"
     ]
   }
 }
