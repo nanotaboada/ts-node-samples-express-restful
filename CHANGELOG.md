@@ -86,6 +86,10 @@ This project uses football/soccer terminology for release names:
 
 ### Fixed
 
+- `.github/dependabot.yml`: remove the `cooldown` block from `github-actions`,
+  which does not support per-semver cooldowns and made Dependabot reject the
+  file; the default 3-day cooldown applies (#767)
+
 ### Removed
 
 ---
